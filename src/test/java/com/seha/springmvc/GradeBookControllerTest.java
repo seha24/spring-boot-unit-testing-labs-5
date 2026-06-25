@@ -26,6 +26,8 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import java.util.Optional;
+
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.*;
@@ -181,6 +183,37 @@ public class GradeBookControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.delete("/student/{id}",0))
                 .andExpect(status().is4xxClientError())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
+        );
+    }
+
+    @Test
+    public void getStudentInformationHttpRequest() throws Exception{
+
+        Optional<CollegeStudent> student = studentDao.findById(1);
+
+        assertTrue(student.isPresent());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/studentInformation/{id}",1))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(APPLICATION_JSON_UTF8))
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.firstname", is("Edward")))
+                .andExpect(jsonPath("$.lastname", is("Teach")))
+                .andExpect(jsonPath("$.emailAddress", is("teach@seha.com"))
+        );
+    }
+
+    @Test
+    public void getStudentInformationHttpRequestEmptyResponse() throws Exception {
+
+        Optional<CollegeStudent> student = studentDao.findById(0);
+
+        assertTrue(student.isEmpty());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/studentInformation/{id}",0))
+                .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
         );
