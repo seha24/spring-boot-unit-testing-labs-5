@@ -2,6 +2,7 @@ package com.seha.springmvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.seha.springmvc.models.CollegeStudent;
+import com.seha.springmvc.models.MathGrade;
 import com.seha.springmvc.repository.HistoryGradesDao;
 import com.seha.springmvc.repository.MathGradesDao;
 import com.seha.springmvc.repository.ScienceGradesDao;
@@ -54,13 +55,13 @@ public class GradeBookControllerTest {
     private StudentDao studentDao;
 
     @Autowired
-    private MathGradesDao mathGradeDao;
+    private MathGradesDao mathGradesDao;
 
     @Autowired
-    private ScienceGradesDao scienceGradeDao;
+    private ScienceGradesDao scienceGradesDao;
 
     @Autowired
-    private HistoryGradesDao historyGradeDao;
+    private HistoryGradesDao historyGradesDao;
 
     @Autowired
     private StudentAndGradeService studentService;
@@ -266,9 +267,47 @@ public class GradeBookControllerTest {
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
         );
-
     }
 
+    @Test
+    public void deleteAValidGradeHttpRequest() throws Exception{
 
+        Optional<MathGrade> mathGrade = mathGradesDao.findById(1);
+
+        assertTrue(mathGrade.isPresent());
+
+        mockMvc.perform(MockMvcRequestBuilders
+                .delete("/grades/{id}/{gradeType}", 1,"math")
+        ).andExpect(status().isOk())
+                .andExpect(content().contentType(APPLICATION_JSON_UTF8))
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.firstname", is("Edward")))
+                .andExpect(jsonPath("$.lastname", is("Teach")))
+                .andExpect(jsonPath("$.emailAddress", is("teach@seha.com")))
+                .andExpect(jsonPath("$.studentGrades.mathGradeResults", hasSize(0))
+        );
+    }
+
+    @Test
+    public void deleteAValidGradeHttpRequestButStudentDoesNotExist() throws Exception {
+
+        mockMvc.perform(MockMvcRequestBuilders
+                .delete("/grades/{id}/{gradeType}", 0,"math")
+        ).andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
+        );
+    }
+
+    @Test
+    public void deleteInvalidGradeHttpRequestStudentDoesExist() throws Exception {
+
+        mockMvc.perform(MockMvcRequestBuilders
+                        .delete("/grades/{id}/{gradeType}", 1,"music")
+                ).andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
+        );
+    }
 
 }
