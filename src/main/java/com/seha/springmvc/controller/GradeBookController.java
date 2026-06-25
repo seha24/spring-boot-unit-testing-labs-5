@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-public class GradebookController {
+public class GradeBookController {
 
     @Autowired
     private StudentAndGradeService studentService;
