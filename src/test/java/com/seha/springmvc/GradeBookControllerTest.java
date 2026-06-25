@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @TestPropertySource("/application-test.properties")
@@ -137,8 +138,23 @@ public class GradeBookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(APPLICATION_JSON_UTF8))
                 .andExpect(jsonPath("$", hasSize(2)));
+    }
 
+    @Test
+    public void createStudentHttpRequest() throws Exception{
 
+        student.setFirstname("Arthur");
+        student.setLastname("Morgan");
+        student.setEmailAddress("morgan@seha.com");
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/")
+                .contentType(APPLICATION_JSON_UTF8)
+                .content(objectMapper.writeValueAsBytes(student))
+        ).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
+
+        CollegeStudent student1 = studentDao.findByEmailAddress("morgan@seha.com");
+
+        assertNotNull(student1, "not null");
     }
 
 
