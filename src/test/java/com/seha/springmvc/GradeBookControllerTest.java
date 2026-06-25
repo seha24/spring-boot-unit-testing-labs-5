@@ -217,7 +217,58 @@ public class GradeBookControllerTest {
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
         );
+    }
+
+    @Test
+    public void createValidGradeHttpRequest() throws Exception {
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/grades")
+                .contentType(APPLICATION_JSON_UTF8)
+                .param("grade", "85.00")
+                .param("gradeType", "math")
+                .param("studentId", "1")
+        ).andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.firstname", is("Edward")))
+                .andExpect(jsonPath("$.lastname", is("Teach")))
+                .andExpect(jsonPath("$.emailAddress", is("teach@seha.com")))
+                .andExpect(jsonPath("$.studentGrades.mathGradeResults", hasSize(2))
+        );
+    }
+
+    @Test
+    public void createValidGradeHttpRequestButStudentDoesNotExist() throws Exception {
+
+        assertTrue(studentDao.findById(0).isEmpty());
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/grades")
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("grade", "85.00")
+                .param("gradeType", "math")
+                .param("studentId", "0")
+        ).andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
+        );
 
     }
+
+    @Test
+    public void createInValidGradeHttpRequestStudentDoesExist() throws Exception {
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/grades")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("grade", "85.00")
+                        .param("gradeType", "music")
+                        .param("studentId", "1")
+        ).andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", is("Student or Grade was not found"))
+        );
+
+    }
+
+
 
 }
